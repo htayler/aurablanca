@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Villa Aura Blanca – Room Booking</title>
+<style>
+:root {
+  --bg: #F8F4EF; --card: #FFFFFF; --border: #E8E0D6;
+  --primary: #C2622D; --primary-light: #F5E6DC; --primary-dark: #9A4E23;
+  --blue: #2B6B8A; --blue-light: #E0F0F8;
+  --green: #3E7B55; --green-light: #E2F3E8;
+  --red: #C44536; --red-light: #FCE8E6;
+  --text: #2D2A26; --text-light: #6B6560; --text-lighter: #9B9590;
+  --radius: 12px; --shadow: 0 2px 12px rgba(45,42,38,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1816; --card: #252220; --border: #3A3632;
+    --primary: #E0885A; --primary-light: #3D2A1E; --primary-dark: #F0A070;
+    --blue: #5AACCC; --blue-light: #1E2E38;
+    --green: #5EAB78; --green-light: #1E3028;
+    --red: #E06858; --red-light: #3A2220;
+    --text: #E8E4E0; --text-light: #A8A4A0; --text-lighter: #787470;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Login */
+#login-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2B6B8A 0%, #1A4A60 50%, #C2622D 100%);
+}
+#login-box {
+  background: var(--card); border-radius: 20px; padding: 40px 32px;
+  max-width: 380px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+#login-box h1 { font-size: 24px; margin-bottom: 4px; }
+#login-box .subtitle { color: var(--text-light); font-size: 14px; margin-bottom: 24px; }
+#login-box input {
+  width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 10px;
+  font-size: 16px; background: var(--bg); color: var(--text); outline: none;
+  text-align: center; letter-spacing: 1px;
+}
+#login-box input:focus { border-color: var(--primary); }
+#login-box button {
+  width: 100%; padding: 14px; border: none; border-radius: 10px;
+  background: var(--primary); color: white; font-size: 16px; font-weight: 600;
+  cursor: pointer; margin-top: 12px;
+}
+#login-box button:hover { background: var(--primary-dark); }
+#login-error { color: var(--red); font-size: 13px; margin-top: 8px; min-height: 20px; }
+.login-villa-icon { font-size: 48px; margin-bottom: 12px; }
+
+/* App */
+#app { display: none; max-width: 900px; margin: 0 auto; padding: 16px; }
+
+/* Header */
+.villa-header {
+  background: var(--card); border-radius: var(--radius); padding: 24px;
+  box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.villa-header h1 { font-size: 22px; margin-bottom: 2px; }
+.villa-header .location { color: var(--blue); font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+.villa-header .desc { color: var(--text-light); font-size: 14px; margin-bottom: 16px; }
+.villa-header .dates-badge {
+  display: inline-block; background: var(--primary-light); color: var(--primary);
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+}
+.villa-header .links { margin-top: 12px; font-size: 13px; }
+.villa-header .links a { color: var(--blue); text-decoration: none; }
+.villa-header .links a:hover { text-decoration: underline; }
+.map-container { margin: 16px 0; border-radius: 10px; overflow: hidden; }
+.map-container svg { width: 100%; height: auto; display: block; }
+.header-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.btn-sm {
+  padding: 8px 16px; border-radius: 8px; border: 2px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* Rooms */
+.rooms-grid { display: flex; flex-direction: column; gap: 16px; }
+.room-card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow);
+}
+.room-top { display: flex; gap: 16px; align-items: flex-start; }
+.room-icon {
+  width: 56px; height: 56px; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;
+}
+.room-icon.ground { background: var(--green-light); }
+.room-icon.upper { background: var(--blue-light); }
+.room-icon.lower { background: var(--primary-light); }
+.room-icon.external { background: #F0E6FF; }
+.room-info { flex: 1; min-width: 0; }
+.room-info h3 { font-size: 17px; margin-bottom: 2px; }
+.room-info .room-floor { font-size: 12px; color: var(--text-lighter); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.room-details { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.room-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 6px; font-size: 12px;
+  background: var(--bg); color: var(--text-light);
+}
+.room-tag.highlight { background: var(--green-light); color: var(--green); font-weight: 600; }
+.room-desc { font-size: 13px; color: var(--text-light); margin-top: 8px; }
+
+/* Date grid */
+.date-grid-container { margin-top: 16px; }
+.date-grid-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-light); }
+.date-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; }
+.date-cell {
+  aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 11px;
+  cursor: pointer; border: 2px solid transparent; user-select: none;
+}
+.date-cell .day-name { font-size: 9px; color: var(--text-lighter); font-weight: 500; }
+.date-cell .day-num { font-weight: 700; font-size: 14px; }
+.date-cell.available { background: var(--green-light); color: var(--green); }
+.date-cell.available:hover { border-color: var(--green); }
+.date-cell.selected { background: var(--green); color: white; border-color: var(--green); }
+.date-cell.selected .day-name { color: rgba(255,255,255,0.8); }
+.date-cell.booked { background: var(--red-light); color: var(--red); cursor: not-allowed; opacity: 0.7; }
+.date-cell.mine { background: var(--blue-light); color: var(--blue); cursor: default; }
+.book-btn-row { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.book-btn {
+  padding: 10px 24px; border: none; border-radius: 8px;
+  background: var(--primary); color: white; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.book-btn:hover { background: var(--primary-dark); }
+.book-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.selection-count { font-size: 13px; color: var(--text-light); }
+
+/* Modal */
+#booking-modal {
+  position: fixed; inset: 0; z-index: 200;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.5);
+}
+.modal-box {
+  background: var(--card); border-radius: 16px; padding: 28px 24px;
+  max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-box h2 { font-size: 20px; margin-bottom: 4px; }
+.modal-box .modal-sub { font-size: 13px; color: var(--text-light); margin-bottom: 20px; }
+.form-field { margin-bottom: 16px; }
+.form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.form-field input {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px;
+  font-size: 15px; background: var(--bg); color: var(--text); outline: none;
+}
+.form-field input:focus { border-color: var(--primary); }
+.modal-dates {
+  font-size: 13px; color: var(--text-light); margin-bottom: 16px;
+  padding: 10px; background: var(--bg); border-radius: 8px;
+}
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button {
+  flex: 1; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.btn-cancel { background: var(--bg); border: 2px solid var(--border); color: var(--text); }
+.btn-confirm { background: var(--primary); border: none; color: white; }
+.btn-confirm:hover { background: var(--primary-dark); }
+.btn-confirm:disabled { opacity: 0.5; cursor: wait; }
+
+/* Admin */
+.admin-panel {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-bottom: 20px; border: 2px solid var(--primary);
+}
+.admin-panel h2 { font-size: 18px; color: var(--primary); margin-bottom: 16px; }
+.admin-booking {
+  padding: 12px; border-radius: 8px; background: var(--bg);
+  margin-bottom: 8px; display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.admin-booking .ab-room { font-weight: 700; font-size: 14px; }
+.admin-booking .ab-date { font-size: 13px; color: var(--text-light); }
+.admin-booking .ab-guest { font-size: 13px; }
+.admin-booking .ab-email { font-size: 12px; color: var(--blue); }
+.btn-delete {
+  padding: 6px 12px; border: none; border-radius: 6px;
+  background: var(--red-light); color: var(--red); font-size: 12px;
+  font-weight: 600; cursor: pointer;
+}
+.btn-delete:hover { background: var(--red); color: white; }
+.no-bookings { color: var(--text-lighter); font-size: 14px; font-style: italic; padding: 20px; text-align: center; }
+
+/* My bookings */
+.my-bookings {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-top: 20px; margin-bottom: 20px;
+}
+.my-bookings h2 { font-size: 18px; margin-bottom: 12px; }
+
+/* Legend */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 12px; color: var(--text-light); }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+.legend-dot.avail { background: var(--green-light); border: 1px solid var(--green); }
+.legend-dot.booked { background: var(--red-light); border: 1px solid var(--red); }
+.legend-dot.mine { background: var(--blue-light); border: 1px solid var(--blue); }
+.legend-dot.selected { background: var(--green); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--green); color: white; padding: 12px 24px;
+  border-radius: 10px; font-size: 14px; font-weight: 500;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 300;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+.toast.error { background: var(--red); }
+
+/* Loading spinner */
+.loading-bar {
+  height: 3px; background: var(--primary); position: fixed; top: 0; left: 0;
+  z-index: 400; transition: width 0.3s;
+}
+.section-label { font-size: 15px; font-weight: 700; margin: 24px 0 12px; }
+</style>
+</head>
+<body>
+
+<!-- Loading bar -->
+<div class="loading-bar" id="loading-bar" style="width:0"></div>
+
+<!-- Login -->
+<div id="login-overlay">
+  <div id="login-box">
+    <div class="login-villa-icon">🏡</div>
+    <h1>Villa Aura Blanca</h1>
+    <p class="subtitle">Olivella, near Sitges &middot; Summer 2027</p>
+    <input type="password" id="password-input" placeholder="Enter password" autocomplete="off">
+    <button onclick="handleLogin()">Enter</button>
+    <div id="login-error"></div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="villa-header">
+    <h1>Villa Aura Blanca</h1>
+    <div class="location">📍 Olivella, near Sitges, Catalonia, Spain</div>
+    <div class="desc">A stunning modern villa in the Catalan vineyards, 20 min from Sitges beaches and 45 min from Barcelona. 350 m² with 7 bedrooms, pool, rooftop terrace and home cinema.</div>
+    <div class="dates-badge">📅 Thu 19 Aug – Sun 5 Sep 2027</div>
+    <div class="links">
+      <a href="https://www.villanovo.com/villa-rentals/europe/spain/costa-daurada/sitges/villa-aura-blanca" target="_blank" rel="noopener">📸 View villa photos on Villanovo →</a>
+    </div>
+    <!-- Map -->
+    <div class="map-container">
+      <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map showing villa location between Barcelona and Sitges">
+        <rect x="0" y="140" width="600" height="120" fill="#D6EDF8"/>
+        <text x="420" y="210" font-size="13" fill="#7BBAD8" font-weight="500" font-family="system-ui">Mediterranean Sea</text>
+        <path d="M0 0 L600 0 L600 140 Q500 155 400 150 Q320 148 260 160 Q200 170 140 155 Q80 142 0 148 Z" fill="#F0EBE0"/>
+        <path d="M20 138 Q80 132 140 145 Q200 160 260 150 Q320 138 400 140 Q500 145 580 132" fill="none" stroke="#D4C8B8" stroke-width="2" stroke-dasharray="6,4"/>
+        <circle cx="200" cy="60" r="30" fill="#E6E0D2" opacity="0.5"/>
+        <circle cx="320" cy="40" r="25" fill="#E6E0D2" opacity="0.5"/>
+        <circle cx="250" cy="90" r="20" fill="#DCE8D0" opacity="0.6"/>
+        <path d="M190 115 Q280 80 350 60 Q420 42 490 55" fill="none" stroke="#C8BEB0" stroke-width="3" stroke-linecap="round"/>
+        <text x="310" y="52" font-size="9" fill="#A8A098" font-family="system-ui">C-32</text>
+        <circle cx="190" cy="135" r="6" fill="#2B6B8A"/>
+        <text x="162" y="128" font-size="13" fill="#2B6B8A" font-weight="600" font-family="system-ui">Sitges</text>
+        <circle cx="230" cy="95" r="8" fill="#C2622D" stroke="white" stroke-width="2.5"/>
+        <text x="244" y="92" font-size="12" fill="#C2622D" font-weight="700" font-family="system-ui">🏡 Villa Aura Blanca</text>
+        <text x="244" y="106" font-size="10" fill="#9B9590" font-family="system-ui">Olivella</text>
+        <circle cx="490" cy="58" r="7" fill="#2B6B8A"/>
+        <text x="460" y="45" font-size="14" fill="#2B6B8A" font-weight="700" font-family="system-ui">Barcelona</text>
+        <text x="310" y="122" font-size="10" fill="#A8A098" font-family="system-ui">~45 min</text>
+        <text x="195" y="115" font-size="10" fill="#A8A098" font-family="system-ui">~20 min</text>
+        <text x="440" y="80" font-size="10" fill="#A8A098" font-family="system-ui">✈ BCN Airport</text>
+        <text x="560" y="25" font-size="11" fill="#C8BEB0" font-weight="600" font-family="system-ui">N ↑</text>
+      </svg>
+    </div>
+    <div class="header-actions">
+      <button class="btn-sm active" id="btn-guest" onclick="switchMode('guest')">🏖 Guest View</button>
+      <button class="btn-sm" id="btn-admin" onclick="promptAdmin()">🔑 Admin View</button>
+      <button class="btn-sm" id="btn-logout" onclick="logout()">↩ Log out</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
+    <div class="legend-item"><div class="legend-dot selected"></div> Selected</div>
+    <div class="legend-item"><div class="legend-dot mine"></div> My booking</div>
+    <div class="legend-item"><div class="legend-dot booked"></div> Taken</div>
+  </div>
+
+  <div class="section-label">Rooms</div>
+  <div class="rooms-grid" id="rooms-grid"></div>
+
+  <div class="my-bookings" id="my-bookings-section" style="display:none">
+    <h2>My Bookings</h2>
+    <div id="my-bookings-list"></div>
+  </div>
+
+  <div class="admin-panel" id="admin-panel" style="display:none">
+    <h2>🔑 All Bookings (Admin)</h2>
+    <div id="admin-bookings-list"></div>
+  </div>
+</div>
+
+<!-- Booking modal -->
+<div id="booking-modal">
+  <div class="modal-box">
+    <h2>Book Room</h2>
+    <p class="modal-sub" id="modal-room-name"></p>
+    <div class="modal-dates" id="modal-dates"></div>
+    <div class="form-field">
+      <label for="guest-name">Your name</label>
+      <input type="text" id="guest-name" placeholder="e.g. Sarah Johnson" autocomplete="name">
+    </div>
+    <div class="form-field">
+      <label for="guest-email">Email address</label>
+      <input type="email" id="guest-email" placeholder="e.g. sarah@example.com" autocomplete="email">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" id="confirm-btn" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────────────────
+   CONFIG — UPDATE THESE TWO VALUES AFTER SETUP
+   ───────────────────────────────────────────────────────── */
+
+// Paste your deployed Apps Script web app URL here:
+const API_URL = 'https://script.google.com/macros/s/AKfycbwesc3PTAFoCNf8w5720K-cLbHAQiO8LvSXJvw1Mve0gsExiADvDNDZX4NptCBVfzVz/exec';
+
+// Passwords (must match the Apps Script ADMIN_PASSWORD)
+const GUEST_PASSWORD = 'aurablanca';
+const ADMIN_PASSWORD = 'villa-admin';
+
+/* ── Room data ───────────────────────────────────────────── */
+const ROOMS = [
+  { id:'1', name:'Bedroom 1', floor:'Ground Floor', fc:'ground', icon:'🛏️',
+    beds:'1 Double Bed (160 cm)', sleeps:2, bathroom:'Shared (shower)', ac:true,
+    features:[], kidFriendly:false,
+    desc:'Cosy ground-floor double with air conditioning. Shares a bathroom with Bedroom 2.' },
+  { id:'2', name:'Bedroom 2', floor:'Ground Floor', fc:'ground', icon:'🛏️',
+    beds:'1 Double Bed (160 cm)', sleeps:2, bathroom:'Shared (shower)', ac:true,
+    features:[], kidFriendly:false,
+    desc:'Second ground-floor double, identical layout to Bedroom 1. Shares a bathroom.' },
+  { id:'3', name:'Master Suite', floor:'Ground Floor', fc:'ground', icon:'👑',
+    beds:'1 King Bed (180 cm)', sleeps:2, bathroom:'En-suite (double basin, bathtub & shower)', ac:true,
+    features:['Private terrace','Office desk','Safe'], kidFriendly:false,
+    desc:'The grandest room — king bed, en-suite with bathtub, and your own terrace overlooking the garden.' },
+  { id:'4', name:'Bedroom 4', floor:'First Floor', fc:'upper', icon:'🌅',
+    beds:'1 King Bed (180 cm)', sleeps:2, bathroom:'En-suite (double basin, bathtub & shower)', ac:true,
+    features:[], kidFriendly:false,
+    desc:'Upstairs king room with its own en-suite bathroom featuring a bathtub.' },
+  { id:'5', name:'Bedroom 5', floor:'First Floor', fc:'upper', icon:'🌙',
+    beds:'1 King Bed (180 cm)', sleeps:2, bathroom:'En-suite (double basin, shower)', ac:true,
+    features:[], kidFriendly:false,
+    desc:'Upstairs king room with private en-suite shower room.' },
+  { id:'6', name:'Family / Kids Room', floor:'Lower Floor', fc:'lower', icon:'👧',
+    beds:'4 Single Beds', sleeps:4, bathroom:'Shared (shower)', ac:false,
+    features:['Ceiling fan'], kidFriendly:true,
+    desc:'Lower-floor room with four single beds — ideal for children or a group of friends. Ceiling fan (no A/C).' },
+  { id:'7', name:'Guest House', floor:'External Building', fc:'external', icon:'🏠',
+    beds:'1 Double Bed (150 cm)', sleeps:2, bathroom:'Private bathroom', ac:true,
+    features:['Own kitchen','Living room','~60 m²'], kidFriendly:false,
+    desc:'A separate self-contained cottage at the edge of the property with its own kitchen, living area and bathroom.' }
+];
+
+// Bookable nights: Aug 19 – Sep 4 (checkout Sep 5)
+const ALL_DATES = [];
+{ const d = new Date(2027,7,19); const end = new Date(2027,8,4);
+  while(d<=end){ ALL_DATES.push(d.toISOString().split('T')[0]); d.setDate(d.getDate()+1); } }
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+
+/* ── State ───────────────────────────────────────────────── */
+let mode = null;
+let availability = {};
+let allBookings = [];
+let selectedDates = {};
+let bookingRoom = null;
+let loading = false;
+
+/* ── Helpers ─────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const esc = s => { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; };
+function formatDate(iso) {
+  const d = new Date(iso+'T12:00:00');
+  return DAY_NAMES[d.getDay()]+' '+d.getDate()+' '+MONTH_NAMES[d.getMonth()];
+}
+function showToast(msg, isError) {
+  const t=$('toast'); t.textContent=msg;
+  t.className='toast show'+(isError?' error':'');
+  setTimeout(()=>t.className='toast',3500);
+}
+function setLoading(on) {
+  loading=on; $('loading-bar').style.width=on?'70%':'0';
+  if(!on) setTimeout(()=>$('loading-bar').style.width='0',300);
+}
+function getMyBookings() {
+  try { return JSON.parse(localStorage.getItem('vab_bookings')||'[]'); } catch{ return []; }
+}
+function saveMyBookings(list) {
+  try { localStorage.setItem('vab_bookings',JSON.stringify(list)); } catch{}
+}
+
+/* ── API calls ───────────────────────────────────────────── */
+async function api(params) {
+  const url = new URL(API_URL);
+  for (const k in params) url.searchParams.set(k, params[k]);
+  const resp = await fetch(url.toString());
+  if (!resp.ok) throw new Error('Network error');
+  return resp.json();
+}
+
+async function loadAvailability() {
+  setLoading(true);
+  try {
+    const data = await api({ action: 'getAvailability' });
+    if (data.booked) availability = data.booked;
+    renderRooms();
+  } catch (e) {
+    if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+      showToast('Setup needed: paste your Apps Script URL in the HTML file', true);
+    } else {
+      showToast('Could not load availability', true);
+    }
+  }
+  setLoading(false);
+}
+
+async function loadAdminBookings() {
+  setLoading(true);
+  try {
+    const data = await api({ action:'getBookings', password:ADMIN_PASSWORD });
+    if (data.bookings) { allBookings = data.bookings; renderAdminBookings(); }
+    else if (data.error) showToast('Admin: '+data.error, true);
+  } catch(e) { showToast('Could not load bookings',true); }
+  setLoading(false);
+}
+
+/* ── Auth ─────────────────────────────────────────────────── */
+function handleLogin() {
+  const pw = $('password-input').value.trim().toLowerCase();
+  if (pw===GUEST_PASSWORD) enterApp('guest');
+  else if (pw===ADMIN_PASSWORD) enterApp('admin');
+  else $('login-error').textContent='Incorrect password. Please try again.';
+}
+$('password-input').addEventListener('keydown',e=>{ if(e.key==='Enter') handleLogin(); });
+
+function enterApp(m) {
+  mode=m;
+  try{localStorage.setItem('vab_mode',m);}catch{}
+  $('login-overlay').style.display='none';
+  $('app').style.display='block';
+  updateModeUI();
+  loadAvailability();
+}
+function logout() {
+  try{localStorage.removeItem('vab_mode');}catch{}
+  mode=null;
+  $('app').style.display='none';
+  $('login-overlay').style.display='flex';
+  $('password-input').value='';
+  $('login-error').textContent='';
+}
+function switchMode(m) {
+  mode=m; try{localStorage.setItem('vab_mode',m);}catch{}
+  updateModeUI(); renderRooms();
+  if(m==='admin') loadAdminBookings();
+}
+function promptAdmin() {
+  if(mode==='admin') return;
+  const pw=prompt('Enter admin password:');
+  if(pw&&pw.trim().toLowerCase()===ADMIN_PASSWORD) switchMode('admin');
+  else if(pw!==null) showToast('Incorrect admin password',true);
+}
+function updateModeUI() {
+  $('btn-guest').className='btn-sm'+(mode==='guest'?' active':'');
+  $('btn-admin').className='btn-sm'+(mode==='admin'?' active':'');
+  $('admin-panel').style.display=mode==='admin'?'block':'none';
+  $('my-bookings-section').style.display=mode==='guest'?'block':'none';
+  if(mode==='guest') renderMyBookings();
+}
+
+/* ── Render ───────────────────────────────────────────────── */
+function renderRooms() {
+  const grid=$('rooms-grid');
+  const myB=getMyBookings();
+  const myKeys=new Set(myB.map(b=>'room'+b.roomId+'_'+b.date));
+
+  grid.innerHTML=ROOMS.map(room=>{
+    const sel=selectedDates[room.id]||new Set();
+    const tags=[];
+    tags.push('<span class="room-tag">🛏 '+esc(room.beds)+'</span>');
+    tags.push('<span class="room-tag">👤 Sleeps '+room.sleeps+'</span>');
+    tags.push('<span class="room-tag">🚿 '+esc(room.bathroom)+'</span>');
+    if(room.ac) tags.push('<span class="room-tag">❄️ A/C</span>');
+    if(room.kidFriendly) tags.push('<span class="room-tag highlight">👧 Kid-friendly</span>');
+    room.features.forEach(f=>tags.push('<span class="room-tag">'+esc(f)+'</span>'));
+
+    const cells=ALL_DATES.map(date=>{
+      const key='room'+room.id+'_'+date;
+      const d=new Date(date+'T12:00:00');
+      const isMine=myKeys.has(key);
+      const isBooked=availability[key]&&!isMine;
+      const isSel=sel.has(date);
+      let cls='date-cell';
+      if(isSel) cls+=' selected';
+      else if(isMine) cls+=' mine';
+      else if(isBooked||availability[key]) cls+=' booked';
+      else cls+=' available';
+      const click=(!isBooked&&!isMine&&!availability[key])?' onclick="toggleDate(\''+room.id+'\',\''+date+'\')"':'';
+      return '<div class="'+cls+'"'+click+'><span class="day-name">'+DAY_NAMES[d.getDay()]+'</span><span class="day-num">'+d.getDate()+'</span></div>';
+    }).join('');
+
+    const n=sel.size;
+    return '<div class="room-card"><div class="room-top">'+
+      '<div class="room-icon '+room.fc+'">'+room.icon+'</div>'+
+      '<div class="room-info"><h3>'+esc(room.name)+'</h3>'+
+      '<div class="room-floor">'+esc(room.floor)+'</div>'+
+      '<div class="room-details">'+tags.join('')+'</div>'+
+      '<div class="room-desc">'+esc(room.desc)+'</div></div></div>'+
+      '<div class="date-grid-container"><div class="date-grid-label">Tap available dates to select, then book:</div>'+
+      '<div class="date-grid">'+cells+'</div>'+
+      (n>0?'<div class="book-btn-row"><button class="book-btn" onclick="openBooking(\''+room.id+'\')">Book '+n+' night'+(n>1?'s':'')+'</button>'+
+      '<span class="selection-count">'+n+' night'+(n>1?'s':'')+' selected</span>'+
+      '<button class="btn-sm" onclick="clearSelection(\''+room.id+'\')">Clear</button></div>':'')+
+      '</div></div>';
+  }).join('');
+}
+
+function renderMyBookings() {
+  const myB=getMyBookings(), list=$('my-bookings-list');
+  if(!myB.length){ list.innerHTML='<div class="no-bookings">No bookings yet. Select dates on a room above to book.</div>'; return; }
+  const grouped={};
+  myB.forEach(b=>{
+    const r=ROOMS.find(x=>x.id===b.roomId);
+    if(!grouped[b.roomId]) grouped[b.roomId]={name:r?r.name:'Room '+b.roomId,dates:[],guestName:b.guestName};
+    grouped[b.roomId].dates.push(b);
+  });
+  let html='';
+  for(const rid in grouped){
+    const g=grouped[rid]; g.dates.sort((a,b)=>a.date.localeCompare(b.date));
+    html+='<div class="admin-booking"><div><div class="ab-room">'+esc(g.name)+'</div>'+
+      '<div class="ab-date">'+g.dates.map(d=>formatDate(d.date)).join(', ')+'</div>'+
+      '<div class="ab-guest">'+esc(g.guestName||'')+'</div></div>'+
+      '<button class="btn-delete" onclick="cancelMyBooking(\''+esc(rid)+'\')">Cancel</button></div>';
+  }
+  list.innerHTML=html;
+}
+
+function renderAdminBookings() {
+  const list=$('admin-bookings-list');
+  if(!allBookings.length){ list.innerHTML='<div class="no-bookings">No bookings yet.</div>'; return; }
+  const grouped={};
+  allBookings.forEach(b=>{
+    const r=ROOMS.find(x=>x.id===b.roomId);
+    const k=b.roomId+'_'+(b.guestName||'')+'_'+(b.guestEmail||'');
+    if(!grouped[k]) grouped[k]={roomId:b.roomId,name:r?r.name:'Room '+(b.roomId||'?'),guestName:b.guestName,guestEmail:b.guestEmail,dates:[]};
+    grouped[k].dates.push(b.date);
+  });
+  let html='';
+  for(const k in grouped){
+    const g=grouped[k]; g.dates.sort();
+    html+='<div class="admin-booking"><div style="flex:1">'+
+      '<div class="ab-room">'+esc(g.name)+'</div>'+
+      '<div class="ab-date">'+g.dates.map(formatDate).join(', ')+'</div>'+
+      '<div class="ab-guest">👤 '+esc(g.guestName||'Unknown')+'</div>'+
+      '<div class="ab-email">✉ '+esc(g.guestEmail||'')+'</div></div>'+
+      '<button class="btn-delete" onclick="adminCancel(\''+esc(g.roomId)+'\',\''+g.dates.join(',')+'\')">Cancel</button></div>';
+  }
+  list.innerHTML=html;
+}
+
+/* ── Interactions ─────────────────────────────────────────── */
+function toggleDate(rid,date){
+  if(!selectedDates[rid]) selectedDates[rid]=new Set();
+  const s=selectedDates[rid];
+  if(s.has(date)) s.delete(date); else s.add(date);
+  renderRooms();
+}
+function clearSelection(rid){ selectedDates[rid]=new Set(); renderRooms(); }
+
+function openBooking(rid){
+  const room=ROOMS.find(r=>r.id===rid);
+  const sel=selectedDates[rid];
+  if(!sel||!sel.size) return;
+  bookingRoom=rid;
+  $('modal-room-name').textContent=room.name+' — '+room.floor;
+  $('modal-dates').textContent=[...sel].sort().map(formatDate).join(' · ');
+  $('booking-modal').style.display='flex';
+  const myB=getMyBookings();
+  if(myB.length){ $('guest-name').value=myB[myB.length-1].guestName||''; $('guest-email').value=myB[myB.length-1].guestEmail||''; }
+}
+function closeModal(){ $('booking-modal').style.display='none'; bookingRoom=null; }
+
+async function confirmBooking(){
+  const name=$('guest-name').value.trim();
+  const email=$('guest-email').value.trim();
+  if(!name){ showToast('Please enter your name',true); return; }
+  if(!email||!email.includes('@')){ showToast('Please enter a valid email',true); return; }
+  if(!bookingRoom) return;
+  const sel=selectedDates[bookingRoom];
+  if(!sel||!sel.size) return;
+  const dates=[...sel].sort();
+
+  $('confirm-btn').disabled=true;
+  $('confirm-btn').textContent='Booking…';
+  setLoading(true);
+
+  try {
+    const data = await api({
+      action:'book', roomId:bookingRoom,
+      dates:dates.join(','), guestName:name, guestEmail:email
+    });
+    if(data.error){
+      showToast(data.error,true);
+      if(data.conflicts) await loadAvailability();
+    } else {
+      const myB=getMyBookings();
+      dates.forEach(date=>myB.push({roomId:bookingRoom,date,guestName:name,guestEmail:email}));
+      saveMyBookings(myB);
+      selectedDates[bookingRoom]=new Set();
+      closeModal();
+      const rName=ROOMS.find(r=>r.id===bookingRoom).name;
+      showToast('Booked! '+dates.length+' night'+(dates.length>1?'s':'')+' in '+rName);
+      await loadAvailability();
+      renderMyBookings();
+    }
+  } catch(e) { showToast('Booking failed — please try again',true); }
+
+  $('confirm-btn').disabled=false;
+  $('confirm-btn').textContent='Confirm Booking';
+  setLoading(false);
+}
+
+async function cancelMyBooking(rid){
+  if(!confirm('Cancel all your bookings for this room?')) return;
+  const myB=getMyBookings();
+  const toCancel=myB.filter(b=>b.roomId===rid);
+  const remaining=myB.filter(b=>b.roomId!==rid);
+  if(!toCancel.length) return;
+
+  setLoading(true);
+  try {
+    await api({
+      action:'cancel', roomId:rid,
+      dates:toCancel.map(b=>b.date).join(','),
+      guestName:toCancel[0].guestName, guestEmail:toCancel[0].guestEmail
+    });
+    saveMyBookings(remaining);
+    showToast('Booking cancelled');
+    await loadAvailability();
+    renderMyBookings();
+  } catch(e) { showToast('Could not cancel',true); }
+  setLoading(false);
+}
+
+async function adminCancel(rid,datesStr){
+  const dates=datesStr.split(',');
+  if(!confirm('Cancel this booking? ('+dates.length+' night'+(dates.length>1?'s':'')+')')) return;
+  setLoading(true);
+  try {
+    await api({ action:'cancel', roomId:rid, dates:datesStr, password:ADMIN_PASSWORD });
+    showToast('Booking cancelled');
+    await loadAdminBookings();
+    await loadAvailability();
+  } catch(e) { showToast('Error cancelling',true); }
+  setLoading(false);
+}
+
+/* ── Boot ─────────────────────────────────────────────────── */
+(function(){
+  try{
+    const saved=localStorage.getItem('vab_mode');
+    if(saved==='guest'||saved==='admin'){ enterApp(saved); return; }
+  }catch{}
+  $('login-overlay').style.display='flex';
+})();
+</script>
+</body>
+</html>
