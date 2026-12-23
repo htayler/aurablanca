@@ -80,8 +80,41 @@ body {
 .villa-header .links { margin-top: 12px; font-size: 13px; }
 .villa-header .links a { color: var(--blue); text-decoration: none; }
 .villa-header .links a:hover { text-decoration: underline; }
-.map-container { margin: 16px 0; border-radius: 10px; overflow: hidden; }
+
+/* Hero photos */
+.hero-photos {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin: 16px 0; border-radius: 10px; overflow: hidden;
+}
+.hero-photos img {
+  width: 100%; height: 220px; object-fit: cover; border-radius: 10px; cursor: pointer;
+}
+@media (max-width: 600px) {
+  .hero-photos { grid-template-columns: 1fr; }
+  .hero-photos img { height: 180px; }
+}
+
+/* Map & travel info */
+.map-section {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-top: 20px; margin-bottom: 20px;
+}
+.map-section h2 { font-size: 18px; margin-bottom: 12px; }
+.map-container { border-radius: 10px; overflow: hidden; }
 .map-container svg { width: 100%; height: auto; display: block; }
+.travel-info {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+.travel-card {
+  flex: 1; min-width: 140px; padding: 12px; border-radius: 10px;
+  background: var(--bg); text-align: center;
+}
+.travel-card .travel-icon { font-size: 24px; margin-bottom: 4px; }
+.travel-card .travel-dest { font-size: 13px; font-weight: 600; }
+.travel-card .travel-time { font-size: 15px; color: var(--primary); font-weight: 700; margin-top: 2px; }
+.travel-card .travel-note { font-size: 11px; color: var(--text-lighter); margin-top: 2px; }
+
 .header-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .btn-sm {
   padding: 8px 16px; border-radius: 8px; border: 2px solid var(--border);
@@ -144,7 +177,7 @@ body {
 .selection-count { font-size: 13px; color: var(--text-light); }
 
 /* Modal */
-#booking-modal {
+#booking-modal, #success-modal {
   position: fixed; inset: 0; z-index: 200;
   display: none; align-items: center; justify-content: center;
   background: rgba(0,0,0,0.5);
@@ -174,6 +207,69 @@ body {
 .btn-confirm { background: var(--primary); border: none; color: white; }
 .btn-confirm:hover { background: var(--primary-dark); }
 .btn-confirm:disabled { opacity: 0.5; cursor: wait; }
+
+/* Success modal */
+.success-modal-box {
+  background: var(--card); border-radius: 16px; padding: 32px 24px;
+  max-width: 420px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  text-align: center;
+}
+.success-icon { font-size: 56px; margin-bottom: 12px; }
+.success-modal-box h2 { font-size: 22px; margin-bottom: 8px; color: var(--green); }
+.success-modal-box .success-details {
+  font-size: 14px; color: var(--text-light); margin-bottom: 16px; line-height: 1.6;
+}
+.success-modal-box .success-note {
+  font-size: 12px; color: var(--text-lighter); margin-bottom: 20px;
+  padding: 10px; background: var(--bg); border-radius: 8px;
+}
+.success-modal-box button {
+  padding: 12px 32px; border: none; border-radius: 8px;
+  background: var(--green); color: white; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.success-modal-box button:hover { opacity: 0.9; }
+
+/* Gallery overlay */
+#gallery-overlay {
+  position: fixed; inset: 0; z-index: 250;
+  display: none; flex-direction: column;
+  background: rgba(0,0,0,0.92);
+}
+.gallery-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; color: white;
+}
+.gallery-header h2 { font-size: 18px; font-weight: 600; }
+.gallery-close {
+  background: rgba(255,255,255,0.15); border: none; color: white;
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.gallery-close:hover { background: rgba(255,255,255,0.3); }
+.gallery-grid {
+  flex: 1; overflow-y: auto; padding: 0 20px 20px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px; align-content: start;
+}
+.gallery-grid img {
+  width: 100%; height: 220px; object-fit: cover; border-radius: 10px;
+  cursor: pointer; transition: transform 0.2s;
+}
+.gallery-grid img:hover { transform: scale(1.02); }
+@media (max-width: 600px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-grid img { height: 200px; }
+}
+
+/* Lightbox */
+#lightbox {
+  position: fixed; inset: 0; z-index: 300;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.95); cursor: pointer;
+}
+#lightbox img {
+  max-width: 95%; max-height: 90vh; object-fit: contain; border-radius: 8px;
+}
 
 /* Admin */
 .admin-panel {
@@ -256,11 +352,48 @@ body {
     <h1>Villa Aura Blanca</h1>
     <div class="location">📍 Olivella, near Sitges, Catalonia, Spain</div>
     <div class="desc">A stunning modern villa in the Catalan vineyards, 20 min from Sitges beaches and 45 min from Barcelona. 350 m² with 7 bedrooms, pool, rooftop terrace and home cinema.</div>
+
+    <!-- Hero photos -->
+    <div class="hero-photos">
+      <img src="picture-3.jpg" alt="Villa pool and exterior" onclick="openLightbox(this.src)">
+      <img src="picture-5.jpg" alt="Villa garden and grounds" onclick="openLightbox(this.src)">
+    </div>
+
     <div class="dates-badge">📅 Thu 19 Aug – Sun 5 Sep 2027</div>
     <div class="links">
-      <a href="https://www.villanovo.com/villa-rentals/europe/spain/costa-daurada/sitges/villa-aura-blanca" target="_blank" rel="noopener">📸 View villa photos on Villanovo →</a>
+      <a href="https://www.villanovo.com/villa-rentals/europe/spain/costa-daurada/sitges/villa-aura-blanca" target="_blank" rel="noopener">View full listing on Villanovo →</a>
     </div>
-    <!-- Map -->
+    <div class="header-actions">
+      <button class="btn-sm active" id="btn-guest" onclick="switchMode('guest')">🏖 Guest View</button>
+      <button class="btn-sm" id="btn-admin" onclick="promptAdmin()">🔑 Admin View</button>
+      <button class="btn-sm" onclick="openGallery()">📸 Photos</button>
+      <button class="btn-sm" id="btn-logout" onclick="logout()">↩ Log out</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
+    <div class="legend-item"><div class="legend-dot selected"></div> Selected</div>
+    <div class="legend-item"><div class="legend-dot mine"></div> My booking</div>
+    <div class="legend-item"><div class="legend-dot booked"></div> Taken</div>
+  </div>
+
+  <div class="section-label">Rooms</div>
+  <div class="rooms-grid" id="rooms-grid"></div>
+
+  <div class="my-bookings" id="my-bookings-section" style="display:none">
+    <h2>My Bookings</h2>
+    <div id="my-bookings-list"></div>
+  </div>
+
+  <div class="admin-panel" id="admin-panel" style="display:none">
+    <h2>🔑 All Bookings (Admin)</h2>
+    <div id="admin-bookings-list"></div>
+  </div>
+
+  <!-- Map & travel info (bottom of page) -->
+  <div class="map-section">
+    <h2>📍 Location & Getting Here</h2>
     <div class="map-container">
       <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map showing villa location between Barcelona and Sitges">
         <rect x="0" y="140" width="600" height="120" fill="#D6EDF8"/>
@@ -285,32 +418,49 @@ body {
         <text x="560" y="25" font-size="11" fill="#C8BEB0" font-weight="600" font-family="system-ui">N ↑</text>
       </svg>
     </div>
-    <div class="header-actions">
-      <button class="btn-sm active" id="btn-guest" onclick="switchMode('guest')">🏖 Guest View</button>
-      <button class="btn-sm" id="btn-admin" onclick="promptAdmin()">🔑 Admin View</button>
-      <button class="btn-sm" id="btn-logout" onclick="logout()">↩ Log out</button>
+    <div class="travel-info">
+      <div class="travel-card">
+        <div class="travel-icon">✈️</div>
+        <div class="travel-dest">Barcelona Airport (BCN)</div>
+        <div class="travel-time">~45 min drive</div>
+        <div class="travel-note">Via C-32 motorway</div>
+      </div>
+      <div class="travel-card">
+        <div class="travel-icon">🏖️</div>
+        <div class="travel-dest">Sitges</div>
+        <div class="travel-time">~20 min drive</div>
+        <div class="travel-note">Nearest beach town</div>
+      </div>
+      <div class="travel-card">
+        <div class="travel-icon">🏙️</div>
+        <div class="travel-dest">Barcelona Centre</div>
+        <div class="travel-time">~50 min drive</div>
+        <div class="travel-note">Las Ramblas, Sagrada Familia</div>
+      </div>
     </div>
   </div>
+</div>
 
-  <div class="legend">
-    <div class="legend-item"><div class="legend-dot avail"></div> Available</div>
-    <div class="legend-item"><div class="legend-dot selected"></div> Selected</div>
-    <div class="legend-item"><div class="legend-dot mine"></div> My booking</div>
-    <div class="legend-item"><div class="legend-dot booked"></div> Taken</div>
+<!-- Photo gallery overlay -->
+<div id="gallery-overlay">
+  <div class="gallery-header">
+    <h2>📸 Villa Aura Blanca</h2>
+    <button class="gallery-close" onclick="closeGallery()">✕</button>
   </div>
-
-  <div class="section-label">Rooms</div>
-  <div class="rooms-grid" id="rooms-grid"></div>
-
-  <div class="my-bookings" id="my-bookings-section" style="display:none">
-    <h2>My Bookings</h2>
-    <div id="my-bookings-list"></div>
+  <div class="gallery-grid">
+    <img src="picture-3.jpg" alt="Pool and exterior" onclick="openLightbox(this.src)">
+    <img src="picture-5.jpg" alt="Garden and grounds" onclick="openLightbox(this.src)">
+    <img src="picture-6.jpg" alt="Living room" onclick="openLightbox(this.src)">
+    <img src="picture-2.jpg" alt="Dining and kitchen" onclick="openLightbox(this.src)">
+    <img src="picture-7.jpg" alt="Kitchen" onclick="openLightbox(this.src)">
+    <img src="picture-4.jpg" alt="Bedroom" onclick="openLightbox(this.src)">
+    <img src="picture-1.avif" alt="Villa interior" onclick="openLightbox(this.src)">
   </div>
+</div>
 
-  <div class="admin-panel" id="admin-panel" style="display:none">
-    <h2>🔑 All Bookings (Admin)</h2>
-    <div id="admin-bookings-list"></div>
-  </div>
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Full size photo">
 </div>
 
 <!-- Booking modal -->
@@ -331,6 +481,20 @@ body {
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
       <button class="btn-confirm" id="confirm-btn" onclick="confirmBooking()">Confirm Booking</button>
     </div>
+  </div>
+</div>
+
+<!-- Success modal -->
+<div id="success-modal">
+  <div class="success-modal-box">
+    <div class="success-icon">🎉</div>
+    <h2>Booking Confirmed!</h2>
+    <div class="success-details" id="success-details"></div>
+    <div class="success-note">
+      📧 A confirmation email has been sent to your inbox.<br>
+      ⏳ The availability grid will update shortly to show your reservation.
+    </div>
+    <button onclick="closeSuccessModal()">Done</button>
   </div>
 </div>
 
@@ -417,6 +581,25 @@ function getMyBookings() {
 function saveMyBookings(list) {
   try { localStorage.setItem('vab_bookings',JSON.stringify(list)); } catch{}
 }
+
+/* ── Gallery & Lightbox ──────────────────────────────────── */
+function openGallery() { $('gallery-overlay').style.display='flex'; }
+function closeGallery() { $('gallery-overlay').style.display='none'; }
+function openLightbox(src) {
+  $('lightbox-img').src=src;
+  $('lightbox').style.display='flex';
+}
+function closeLightbox() { $('lightbox').style.display='none'; }
+
+/* ── Success modal ───────────────────────────────────────── */
+function showSuccessModal(roomName, numNights, guestEmail) {
+  $('success-details').innerHTML =
+    '<strong>'+esc(roomName)+'</strong><br>'+
+    numNights+' night'+(numNights>1?'s':'')+' booked<br>'+
+    'Confirmation sent to <strong>'+esc(guestEmail)+'</strong>';
+  $('success-modal').style.display='flex';
+}
+function closeSuccessModal() { $('success-modal').style.display='none'; }
 
 /* ── API calls ───────────────────────────────────────────── */
 async function api(params) {
@@ -635,10 +818,10 @@ async function confirmBooking(){
       const myB=getMyBookings();
       dates.forEach(date=>myB.push({roomId:bookingRoom,date,guestName:name,guestEmail:email}));
       saveMyBookings(myB);
+      const rName=ROOMS.find(r=>r.id===bookingRoom).name;
       selectedDates[bookingRoom]=new Set();
       closeModal();
-      const rName=ROOMS.find(r=>r.id===bookingRoom).name;
-      showToast('Booked! '+dates.length+' night'+(dates.length>1?'s':'')+' in '+rName);
+      showSuccessModal(rName, dates.length, email);
       await loadAvailability();
       renderMyBookings();
     }
