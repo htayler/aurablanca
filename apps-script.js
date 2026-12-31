@@ -42,7 +42,7 @@ function getAvailability() {
   const data  = sheet.getDataRange().getValues();
   const booked = {};
   for (let i = 1; i < data.length; i++) {        // skip header
-    const key = 'room' + data[i][0] + '_' + data[i][1]; // RoomID + Date
+    const key = 'room' + data[i][0] + '_' + dateToString(data[i][1]); // RoomID + Date
     booked[key] = true;
   }
   return { booked };
@@ -61,7 +61,7 @@ function book(p) {
   // Check for conflicts
   const existing = new Set();
   for (let i = 1; i < data.length; i++) {
-    existing.add('room' + data[i][0] + '_' + data[i][1]);
+    existing.add('room' + data[i][0] + '_' + dateToString(data[i][1]));
   }
   const conflicts = dates.filter(d => existing.has('room' + p.roomId + '_' + d));
   if (conflicts.length > 0) {
@@ -137,7 +137,7 @@ function cancel(p) {
 
   const rowsToDelete = [];
   for (let i = data.length - 1; i >= 1; i--) {
-    if (String(data[i][0]) === String(p.roomId) && dates.has(data[i][1])) {
+    if (String(data[i][0]) === String(p.roomId) && dates.has(dateToString(data[i][1]))) {
       if (isAdmin || (data[i][2] === p.guestName && data[i][3] === p.guestEmail)) {
         rowsToDelete.push(i + 1);  // 1-indexed
       }
@@ -156,7 +156,7 @@ function getBookings(p) {
   for (let i = 1; i < data.length; i++) {
     bookings.push({
       roomId: String(data[i][0]),
-      date: data[i][1],
+      date: dateToString(data[i][1]),
       guestName: data[i][2],
       guestEmail: data[i][3],
       bookedAt: data[i][4]
@@ -165,7 +165,23 @@ function getBookings(p) {
   return { bookings };
 }
 
-/* ── Sheet helper ──────────────────────────────────────── */
+/* ── Helpers ────────────────────────────────────────────── */
+
+/**
+ * Google Sheets auto-converts date-looking strings ("2027-08-19") into
+ * native Date objects.  This helper normalises a cell value back to an
+ * ISO date string so comparisons and JSON output are consistent.
+ */
+function dateToString(val) {
+  if (val instanceof Date) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+  return String(val);
+}
+
 function getOrCreateSheet(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(name);
