@@ -563,7 +563,11 @@ let loading = false;
 const $ = id => document.getElementById(id);
 const esc = s => { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; };
 function formatDate(iso) {
-  const d = new Date(iso+'T12:00:00');
+  if (!iso) return '?';
+  // Handle both "2027-08-19" strings and ISO datetime strings from the API
+  const str = typeof iso === 'string' ? iso.split('T')[0] : String(iso);
+  const d = new Date(str+'T12:00:00');
+  if (isNaN(d)) return str; // fallback: show raw value
   return DAY_NAMES[d.getDay()]+' '+d.getDate()+' '+MONTH_NAMES[d.getMonth()];
 }
 function showToast(msg, isError) {
